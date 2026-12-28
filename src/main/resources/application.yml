@@ -3,11 +3,11 @@ spring:
     name: zebra-puzzle-solver
 server:
   servlet:
-    context-path: /
+    context-path: /zebra-puzzle-solver
 
 springdoc:
   api-docs:
-    path: /api-docs
+    path: /v3/api-docs
   swagger-ui:
     path: /swagger-ui.html
     enabled: true

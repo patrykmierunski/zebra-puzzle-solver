@@ -1,26 +1,45 @@
 openapi: 3.1.0
 info:
-  title: ZebraLoomApi
-  version: 0.0.1-SNAPSHOT
+  title: "Zebra Puzzle Solver API"
+  version: "0.0.1-SNAPSHOT"
+  description: |
+    API for solving and managing zebra puzzles
+  # TODO the rest of the description
+  # summary: ""
+  #  termsOfService: ""
+  contact:
+    name: "support team"
+    url: "https://zebrapuzzlesolver.pl/support"
+    email: "api-support@zebrapuzzlesolver.pl"
+
+  license:
+    name: "MIT license"
+    identifier: "MIT"
+#    url: "https://opensource.org/license/MIT"
+
 servers:
-  - url: 'https'
+  - url: 'https://api.zebrapuzzlesolver.pl/v0.0.1'
+    description: "Production"
+  - url: 'https://dev-api.zebrapuzzlesolver.pl/v0.0.1'
+    description: "development"
 
 paths:
-  /zebraPuzzle:
+  /solve:
     post:
-      summary: Solve Zebra Puzzle
-      operationId: solveZebraPuzzle
+      summary: "Solve Zebra Puzzle"
+      operationId: solve
+      tags:
+        - zebra-puzzle
       requestBody:
         required: true
         content:
           application/json:
             schema:
               $ref: '#/components/schemas/SolveRequest'
-            example:
 
       responses:
-        '201':
-          description: Employee created successfully
+        '202':
+          description: Request accepted for further processing
           content:
             application/json:
               schema:
@@ -28,8 +47,39 @@ paths:
         '400':
           description: Invalid input
 
+  /solutions/{solveRequestId}:
+    get:
+      summary: "Status of solve request with additional data"
+      description: |
+        Get status of a request: there are a few possible statuses:
+        - solved: in that case not only status, but also a solution is returned
+        - in-progress: solving is not finished
+        - failed: it was not possible to solve a puzzle. Steps of solution are returned if existing
+      operationId: getSolution
+      tags:
+        - zebra-puzzle
+      parameters:
+        - name: solveRequestId
+          in: path
+          description: ID of solve request
+          required: true
+          schema:
+            $ref: '#/components/schemas/SolveRequestId'
+      responses:
+        '200':
+          description: Informs about status of the request with optional additional information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SolutionStatus'
+
+
 components:
   schemas:
+    SolveRequestId:
+      type: string
+      format: uuid
+
     SolveRequest:
       type: object
       required: [ dimensions, constraints ]
@@ -110,3 +160,37 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Attribute'
+
+    SolutionStatus:
+      oneOf:
+        - $ref: '#/components/schemas/SolutionSuccess'
+        - $ref: '#/components/schemas/SolutionInProgress'
+        - $ref: '#/components/schemas/SolutionFailed'
+      discriminators:
+        propertyName: solutionStatus
+        mapping:
+          success: '#/components/schemas/SolutionSuccess'
+          in-progress: '#/components/schemas/SolutionInProgress'
+          failed: '#/components/schemas/SolutionFailed'
+
+    SolutionSuccess:
+      type: object
+      properties:
+        solutionStatus:
+          const: success
+
+    SolutionInProgress:
+      type: object
+      properties:
+        solutionStatus:
+          const: in-progress
+
+    SolutionFailed:
+      type: object
+      properties:
+        solutionStatus:
+          const: failed
+
+tags:
+  - name: zebra-puzzle
+    description: "Operations related with zebra puzzles"
