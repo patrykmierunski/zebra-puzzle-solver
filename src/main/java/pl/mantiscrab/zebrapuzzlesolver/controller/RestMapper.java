@@ -2,13 +2,13 @@ package pl.mantiscrab.zebrapuzzlesolver.controller;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import org.openapitools.model.*;
+import pl.mantiscrab.zebrapuzzlesolver.rest.model.*;
 import pl.mantiscrab.zebrapuzzlesolver.dto.*;
 
 
 import java.util.List;
 
-@Mapper ( imports = org.openapitools.model.ConstraintType.class)
+@Mapper ( imports = pl.mantiscrab.zebrapuzzlesolver.rest.model.ConstraintType.class)
 abstract class RestMapper {
     abstract List<DimensionDto> mapDimensions(List<Dimension> dimensions);
 

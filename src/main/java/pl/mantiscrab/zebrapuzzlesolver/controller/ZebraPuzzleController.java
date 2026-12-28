@@ -6,9 +6,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 import pl.mantiscrab.zebrapuzzlesolver.ZebraPuzzleSolverFacade;
 import pl.mantiscrab.zebrapuzzlesolver.dto.SolutionDto;
-import org.openapitools.api.SolveApi;
-import org.openapitools.model.SolutionGroup;
-import org.openapitools.model.Puzzle;
+import pl.mantiscrab.zebrapuzzlesolver.rest.api.SolveApi;
+import pl.mantiscrab.zebrapuzzlesolver.rest.model.SolutionGroup;
+import pl.mantiscrab.zebrapuzzlesolver.rest.model.Puzzle;
 
 import java.util.List;
 
