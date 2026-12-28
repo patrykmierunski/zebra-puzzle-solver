@@ -5,9 +5,10 @@ import org.mapstruct.Mapping;
 import org.openapitools.model.*;
 import pl.mantiscrab.zebrapuzzlesolver.dto.*;
 
+
 import java.util.List;
 
-@Mapper
+@Mapper ( imports = org.openapitools.model.ConstraintType.class)
 abstract class RestMapper {
     abstract List<DimensionDto> mapDimensions(List<Dimension> dimensions);
 
@@ -17,10 +18,10 @@ abstract class RestMapper {
 
     abstract List<ConstraintDto> mapConstraints(List<Constraint> constraints);
 
+    @Mapping(target = "isConstraint",
+            expression = "java(constraint.getConstraintType() == ConstraintType.IS)")
     abstract ConstraintDto mapConstraint(Constraint constraint);
 
-    @Mapping(target = "firstAttribute", source = "firstAttribute")
-    @Mapping(target = "secondAttribute", source = "secondAttribute")
     abstract CoordinateDto mapCoordinate(Coordinate constraint);
 
     DimensionNameDto mapDimensionName(String value) {
@@ -31,13 +32,7 @@ abstract class RestMapper {
         return new AttributeNameDto(string);
     }
 
-    Solution mapSolutiaon(List<SolutionDto> solutions) {
-        return null;
-    }
-
-    abstract List<Solution> mapSolutions(List<SolutionDto> solutions);
-
-    abstract Solution mapSolution(SolutionDto solutions);
+    abstract List<SolutionGroup> mapSolutionGroups(List<SolutionDto> solutions);
 
     String map(AttributeNameDto attributeNameDto) {
         return attributeNameDto.getAttributeName();

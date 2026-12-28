@@ -11,7 +11,7 @@ paths:
         
         **Input**: zebra puzzle to be solved
         
-        **Output**: solution
+        **Output**: solution, i.e. a list of solution groups
       requestBody:
         $ref: '#/components/requestBodies/SolvePuzzleRequest'
       responses:
@@ -25,14 +25,124 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/Puzzle'
+          example:
+            dimensions:
+              - name: names
+                attributes: [ "Margaret", "Otis", "Bobbie", "Hersh", "Angie" ]
+              - name: cities
+                attributes: [ "Vermont", "Ohio", "Oregon", "Louisiana", "Arizona" ]
+              - name: food
+                attributes: [ "cherry", "duck", "lamb", "chocolate", "bread" ]
+              - name: job
+                attributes: [ "engineer", "botanist", "scientist", "doctor", "farmer" ]
+            constraints:
+              - coordinate:
+                  firstAttribute: { dimensionName: cities, attributeName: Vermont }
+                  secondAttribute: { dimensionName: food, attributeName: cherry }
+                constraintType: IS
+              - coordinate:
+                  firstAttribute: { dimensionName: cities, attributeName: Vermont }
+                  secondAttribute: { dimensionName: names, attributeName: Margaret }
+                constraintType: NOT
+              - coordinate:
+                  firstAttribute: { dimensionName: cities, attributeName: Vermont }
+                  secondAttribute: { dimensionName: names, attributeName: Otis }
+                constraintType: NOT
+              - coordinate:
+                  firstAttribute: { dimensionName: food, attributeName: cherry }
+                  secondAttribute: { dimensionName: names, attributeName: Margaret }
+                constraintType: NOT
+              - coordinate:
+                  firstAttribute: { dimensionName: food, attributeName: cherry }
+                  secondAttribute: { dimensionName: names, attributeName: Otis }
+                constraintType: NOT
+              - coordinate:
+                  firstAttribute: { dimensionName: food, attributeName: duck }
+                  secondAttribute: { dimensionName: job, attributeName: engineer }
+                constraintType: IS
+              - coordinate:
+                  firstAttribute: { dimensionName: food, attributeName: duck }
+                  secondAttribute: { dimensionName: names, attributeName: Bobbie }
+                constraintType: NOT
+              - coordinate:
+                  firstAttribute: { dimensionName: job, attributeName: engineer }
+                  secondAttribute: { dimensionName: names, attributeName: Bobbie }
+                constraintType: NOT
+              - coordinate:
+                  firstAttribute: { dimensionName: names, attributeName: Bobbie }
+                  secondAttribute: { dimensionName: cities, attributeName: Ohio }
+                constraintType: IS
+              - coordinate:
+                  firstAttribute: { dimensionName: job, attributeName: botanist }
+                  secondAttribute: { dimensionName: names, attributeName: Hersh }
+                constraintType: NOT
+              - coordinate:
+                  firstAttribute: { dimensionName: job, attributeName: botanist }
+                  secondAttribute: { dimensionName: names, attributeName: Angie }
+                constraintType: NOT
+              - coordinate:
+                  firstAttribute: { dimensionName: food, attributeName: lamb }
+                  secondAttribute: { dimensionName: job, attributeName: scientist }
+                constraintType: IS
+              - coordinate:
+                  firstAttribute: { dimensionName: food, attributeName: chocolate }
+                  secondAttribute: { dimensionName: cities, attributeName: Louisiana }
+                constraintType: NOT
+              - coordinate:
+                  firstAttribute: { dimensionName: names, attributeName: Angie }
+                  secondAttribute: { dimensionName: cities, attributeName: Arizona }
+                constraintType: IS
+              - coordinate:
+                  firstAttribute: { dimensionName: names, attributeName: Angie }
+                  secondAttribute: { dimensionName: job, attributeName: engineer }
+                constraintType: NOT
+              - coordinate:
+                  firstAttribute: { dimensionName: names, attributeName: Margaret }
+                  secondAttribute: { dimensionName: job, attributeName: doctor }
+                constraintType: IS
+              - coordinate:
+                  firstAttribute: { dimensionName: names, attributeName: Margaret }
+                  secondAttribute: { dimensionName: cities, attributeName: Oregon }
+                constraintType: NOT
+              - coordinate:
+                  firstAttribute: { dimensionName: job, attributeName: farmer }
+                  secondAttribute: { dimensionName: food, attributeName: bread }
+                constraintType: NOT
 
   responses:
     SolvePuzzleResponse:
-      description: asdf
+      description: | 
+        Solution of the zebra puzzle: one solution group per solved row, each holding one attribute from every dimension
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/Solution'
+          example:
+            - attributes:
+                - { dimensionName: cities, attributeName: Vermont }
+                - { dimensionName: job, attributeName: farmer }
+                - { dimensionName: names, attributeName: Hersh }
+                - { dimensionName: food, attributeName: cherry }
+            - attributes:
+                - { dimensionName: cities, attributeName: Ohio }
+                - { dimensionName: job, attributeName: botanist }
+                - { dimensionName: names, attributeName: Bobbie }
+                - { dimensionName: food, attributeName: chocolate }
+            - attributes:
+                - { dimensionName: cities, attributeName: Louisiana }
+                - { dimensionName: job, attributeName: doctor }
+                - { dimensionName: names, attributeName: Margaret }
+                - { dimensionName: food, attributeName: bread }
+            - attributes:
+                - { dimensionName: cities, attributeName: Arizona }
+                - { dimensionName: job, attributeName: scientist }
+                - { dimensionName: names, attributeName: Angie }
+                - { dimensionName: food, attributeName: lamb }
+            - attributes:
+                - { dimensionName: cities, attributeName: Oregon }
+                - { dimensionName: job, attributeName: engineer }
+                - { dimensionName: names, attributeName: Otis }
+                - { dimensionName: food, attributeName: duck }
 
   schemas:
     Puzzle:
@@ -40,12 +150,12 @@ components:
         # Zebra Puzzle
         a.k.a. Einstein Riddle
         
-        ## List of dimensions: 
-          - every dimension must have EXACTLY same number of attributes
+        ## List of dimensions:
+          - every dimension must have EXACTLY the same number of attributes
         
         ## List of initial constraints:
-          - constraints' coordinates must be composed of attributes based on
-        provided dimensions
+          - each constraint's coordinate must be composed of attributes based on
+        the provided dimensions
       type: object
       properties:
         dimensions:
@@ -56,6 +166,25 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Constraint'
+      example:
+        dimensions:
+          - name: names
+            attributes: [ "Margaret", "Otis", "Bobbie", "Hersh", "Angie" ]
+          - name: cities
+            attributes: [ "Vermont", "Ohio", "Oregon", "Louisiana", "Arizona" ]
+          - name: food
+            attributes: [ "cherry", "duck", "lamb", "chocolate", "bread" ]
+          - name: job
+            attributes: [ "engineer", "botanist", "scientist", "doctor", "farmer" ]
+        constraints:
+          - coordinate:
+              firstAttribute: { dimensionName: cities, attributeName: Vermont }
+              secondAttribute: { dimensionName: food, attributeName: cherry }
+            constraintType: IS
+          - coordinate:
+              firstAttribute: { dimensionName: cities, attributeName: Vermont }
+              secondAttribute: { dimensionName: names, attributeName: Margaret }
+            constraintType: NOT
 
     Dimension:
       description: |
@@ -70,65 +199,120 @@ components:
           items:
             $ref: '#/components/schemas/AttributeName'
       example:
-        foo:
-          value:
-            {
-              name: "nationality",
-              attributes: [ "Brit", "Swede", "Dane", "Norwegian", "German" ]
-            }
-        bar:
-          value:
-            {
-              name: "pet",
-              attributes: [ "bird", "horse", "fish", "cat", "dog" ]
-            }
+        name: nationality
+        attributes: [ "Brit", "Swede", "Dane", "Norwegian", "German" ]
+
     DimensionName:
+      description: Name identifying a dimension within a puzzle; unique among the puzzle's dimensions.
       type: string
-      example:
-        foo:
-          value: nationality
-        bar:
-          value: pet
+      example: cities
 
     AttributeName:
+      description: Name of a single attribute within its dimension; unique within that dimension.
       type: string
+      example: Vermont
 
     Constraint:
+      description: |
+        Initial fact about a pair of attributes: 
+        - either they belong to the same solution group (`IS`) 
+        - or they do not (`NOT`).
       type: object
       properties:
         coordinate:
           $ref: '#/components/schemas/Coordinate'
         constraintType:
           $ref: '#/components/schemas/ConstraintType'
+      example:
+        coordinate:
+          firstAttribute: { dimensionName: cities, attributeName: Vermont }
+          secondAttribute: { dimensionName: food, attributeName: cherry }
+        constraintType: IS
 
     Coordinate:
+      description: Unordered pair of attributes, each coming from a different dimension.
       type: object
       properties:
         firstAttribute:
           $ref: '#/components/schemas/Attribute'
         secondAttribute:
           $ref: '#/components/schemas/Attribute'
+      example:
+        firstAttribute: { dimensionName: cities, attributeName: Vermont }
+        secondAttribute: { dimensionName: food, attributeName: cherry }
 
     Attribute:
+      description: Reference to exactly one attribute of one dimension.
       type: object
       properties:
         dimensionName:
           $ref: '#/components/schemas/DimensionName'
         attributeName:
           $ref: '#/components/schemas/AttributeName'
+      example:
+        dimensionName: cities
+        attributeName: Vermont
 
     ConstraintType:
+      description: | 
+        Kind of the constraint: 
+        
+        `IS` ties both coordinate attributes to the same solution group
+        
+        `NOT` keeps them apart.
       type: string
       enum:
-        - IS_CONSTRAINT
-        - IS_NOT_CONSTRAINT
+        - IS
+        - NOT
+      example: IS
 
     Solution:
       description: |
-        Zebra Puzzle solution: consists of group of attributes and every group consist of one attribute from every dimension
+        Complete solution of the zebra puzzle: one solution group per solved row
+        of the puzzle, covering every attribute of every dimension exactly once.
+      type: array
+      items:
+        $ref: '#/components/schemas/SolutionGroup'
+      example:
+        - attributes:
+            - { dimensionName: cities, attributeName: Vermont }
+            - { dimensionName: job, attributeName: farmer }
+            - { dimensionName: names, attributeName: Hersh }
+            - { dimensionName: food, attributeName: cherry }
+        - attributes:
+            - { dimensionName: cities, attributeName: Ohio }
+            - { dimensionName: job, attributeName: botanist }
+            - { dimensionName: names, attributeName: Bobbie }
+            - { dimensionName: food, attributeName: chocolate }
+        - attributes:
+            - { dimensionName: cities, attributeName: Louisiana }
+            - { dimensionName: job, attributeName: doctor }
+            - { dimensionName: names, attributeName: Margaret }
+            - { dimensionName: food, attributeName: bread }
+        - attributes:
+            - { dimensionName: cities, attributeName: Arizona }
+            - { dimensionName: job, attributeName: scientist }
+            - { dimensionName: names, attributeName: Angie }
+            - { dimensionName: food, attributeName: lamb }
+        - attributes:
+            - { dimensionName: cities, attributeName: Oregon }
+            - { dimensionName: job, attributeName: engineer }
+            - { dimensionName: names, attributeName: Otis }
+            - { dimensionName: food, attributeName: duck }
+
+    SolutionGroup:
+      description: |
+        One row of the solved puzzle: exactly one attribute from every dimension,
+        all belonging to the same row of the puzzle.
       type: object
       properties:
         attributes:
           type: array
           items:
             $ref: '#/components/schemas/Attribute'
+      example:
+        attributes:
+          - { dimensionName: cities, attributeName: Vermont }
+          - { dimensionName: job, attributeName: farmer }
+          - { dimensionName: names, attributeName: Hersh }
+          - { dimensionName: food, attributeName: cherry }
