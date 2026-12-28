@@ -2,8 +2,8 @@ package pl.mantiscrab.zebrapuzzlesolver.controller;
 
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.openapitools.model.*;
 import pl.mantiscrab.zebrapuzzlesolver.dto.*;
-import pl.zebrapuzzlesolver.*;
 
 import java.util.List;
 
@@ -19,8 +19,8 @@ abstract class RestMapper {
 
     abstract ConstraintDto mapConstraint(Constraint constraint);
 
-    @Mapping(target = "firstAttribute", source = "attribute1")
-    @Mapping(target = "secondAttribute", source = "attribute2")
+    @Mapping(target = "firstAttribute", source = "firstAttribute")
+    @Mapping(target = "secondAttribute", source = "secondAttribute")
     abstract CoordinateDto mapCoordinate(Coordinate constraint);
 
     DimensionNameDto mapDimensionName(String value) {
@@ -31,8 +31,8 @@ abstract class RestMapper {
         return new AttributeNameDto(string);
     }
 
-    Solutions mapSolutiaon(List<SolutionDto> solutions) {
-        return new Solutions().solutions(mapSolutions(solutions));
+    Solution mapSolutiaon(List<SolutionDto> solutions) {
+        return null;
     }
 
     abstract List<Solution> mapSolutions(List<SolutionDto> solutions);

@@ -1,0 +1,134 @@
+openapi: 3.1.2
+info:
+  title: Zebra Puzzle Solver
+  version: 0.0.1
+paths:
+  /solve:
+    post:
+      summary: "Solve Puzzle"
+      description: |
+        # Solve Puzzle
+        
+        **Input**: zebra puzzle to be solved
+        
+        **Output**: solution
+      requestBody:
+        $ref: '#/components/requestBodies/SolvePuzzleRequest'
+      responses:
+        '200':
+          $ref: "#/components/responses/SolvePuzzleResponse"
+
+components:
+  requestBodies:
+    SolvePuzzleRequest:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Puzzle'
+
+  responses:
+    SolvePuzzleResponse:
+      description: asdf
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Solution'
+
+  schemas:
+    Puzzle:
+      description: |
+        # Zebra Puzzle
+        a.k.a. Einstein Riddle
+        
+        ## List of dimensions: 
+          - every dimension must have EXACTLY same number of attributes
+        
+        ## List of initial constraints:
+          - constraints' coordinates must be composed of attributes based on
+        provided dimensions
+      type: object
+      properties:
+        dimensions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Dimension'
+        constraints:
+          type: array
+          items:
+            $ref: '#/components/schemas/Constraint'
+
+    Dimension:
+      description: |
+        # Dimension
+        > named set of attributes.
+      type: object
+      properties:
+        name:
+          $ref: '#/components/schemas/DimensionName'
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttributeName'
+      example:
+        foo:
+          value:
+            {
+              name: "nationality",
+              attributes: [ "Brit", "Swede", "Dane", "Norwegian", "German" ]
+            }
+        bar:
+          value:
+            {
+              name: "pet",
+              attributes: [ "bird", "horse", "fish", "cat", "dog" ]
+            }
+    DimensionName:
+      type: string
+      example:
+        foo:
+          value: nationality
+        bar:
+          value: pet
+
+    AttributeName:
+      type: string
+
+    Constraint:
+      type: object
+      properties:
+        coordinate:
+          $ref: '#/components/schemas/Coordinate'
+        constraintType:
+          $ref: '#/components/schemas/ConstraintType'
+
+    Coordinate:
+      type: object
+      properties:
+        firstAttribute:
+          $ref: '#/components/schemas/Attribute'
+        secondAttribute:
+          $ref: '#/components/schemas/Attribute'
+
+    Attribute:
+      type: object
+      properties:
+        dimensionName:
+          $ref: '#/components/schemas/DimensionName'
+        attributeName:
+          $ref: '#/components/schemas/AttributeName'
+
+    ConstraintType:
+      type: string
+      enum:
+        - IS_CONSTRAINT
+        - IS_NOT_CONSTRAINT
+
+    Solution:
+      description: |
+        Zebra Puzzle solution: consists of group of attributes and every group consist of one attribute from every dimension
+      type: object
+      properties:
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attribute'
