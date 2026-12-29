@@ -3,4 +3,4 @@ spring:
     name: zebra-puzzle-solver
 server:
   servlet:
-    context-path: /
+    context-path: /zebra-puzzle-solver
